@@ -30,27 +30,19 @@ enabled-extensions=@as []
 EOF
 
 if [ ${#uuids[@]} -gt 0 ]; then
-    # Format as a GVariant array of strings
-    printf -v joined "'%s', " "${uuids[@]}"
-    # remove trailing comma+space
-    joined="[${joined%, } ]"
-    # Build array in gsettings/dconf textual form
-    arr=$(printf "[%s]" "$(printf \"\""${uuids[@]}"\"\" | sed -e "s/\"/\\\"/g")")
-    # Simpler: write as ['uuid1','uuid2'] style
-    printf -v garr "[%s]" "$(IFS=, ; echo "'${uuids[*]//'/'',''}'")"
-    # Fallback: create a literal array using python to JSON-encode? Avoid dependencies.
-    # We'll write a simple list representation for dconf load
-    echo "[org/gnome/shell]" > "$OUT_FILE"
-    printf "enabled-extensions=%s\n" "$(printf "['%s']" "${uuids[0]}")" >> "$OUT_FILE"
-    if [ ${#uuids[@]} -gt 1 ]; then
-        # append others (best-effort; dconf expects an 'as' array literal)
-        rest=""
-        for ((i=1;i<${#uuids[@]};i++)); do
-            rest+=",'${uuids[i]}'"
-        done
-        # rewrite line
-        sed -i "s/enabled-extensions=\(.*\)/enabled-extensions=\1${rest//\/}/" "$OUT_FILE" || true
-    fi
+    # Build a simple GVariant array literal like: ['uuid1','uuid2']
+    arr="["
+    for u in "${uuids[@]}"; do
+        arr+="'${u}',"
+    done
+    # remove trailing comma and close array
+    arr="${arr%,}]"
+
+    # Write the dconf file with the discovered enabled-extensions
+    cat > "$OUT_FILE" <<EOF
+[org/gnome/shell]
+enabled-extensions=$arr
+EOF
 fi
 
 echo "Wrote $OUT_FILE"
