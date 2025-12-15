@@ -10,6 +10,7 @@ This document outlines the planned features and customizations that will make th
 - [ ] syncthing
 - [ ] chezmoi
 - [ ] mise
+- [ ] zed
 
 ## GNOME Extensions
 
