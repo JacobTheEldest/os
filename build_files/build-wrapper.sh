@@ -8,6 +8,25 @@ echo "Running original build script: /ctx/build.sh"
 /ctx/build.sh
 
 echo "Running post-build customization tasks"
+# Set up Flatpak and Flathub remote so optional Flatpak installs can be performed
+if command -v flatpak >/dev/null 2>&1; then
+    echo "Flatpak already installed"
+else
+    echo "Installing flatpak"
+    dnf5 install -y flatpak || dnf install -y flatpak || true
+fi
+
+if flatpak remote-list | grep -q flathub; then
+    echo "Flathub remote already present"
+else
+    echo "Adding Flathub remote"
+    flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
+fi
+
+# Install core packages (syncthing, chezmoi)
+echo "Installing core packages: syncthing, chezmoi"
+dnf5 install -y syncthing chezmoi || dnf install -y syncthing chezmoi || true
+
 # Source gnome-extensions helper if present
 if [ -f "/ctx/gnome-extensions.sh" ]; then
     # shellcheck source=/dev/null

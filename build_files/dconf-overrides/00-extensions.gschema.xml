@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema path="/org/gnome/shell/extensions/" id="org.gnome.shell.extensions" gettext-domain="gnome-shell">
+    <key name="enabled-extensions" type="as">
+      <summary>Enabled GNOME Shell extensions</summary>
+      <description>Default enabled GNOME Shell extensions for new users.</description>
+      <default>[]</default>
+    </key>
+  </schema>
+</schemalist>
