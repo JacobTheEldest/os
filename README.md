@@ -1,3 +1,49 @@
+# Image customizations and build notes
+
+This repository customizes a Bluefin DX base image and provides helpers to produce disk images (ISO, qcow2) via the `Justfile` recipes.
+
+Quick build & test
+
+- Build the container image locally (uses Podman):
+
+```bash
+just build
+# or for manual debugging:
+podman build -f Containerfile -t local/os:dev .
+podman run --rm -it local/os:dev /bin/bash
+```
+
+- Build an ISO (requires privileged capabilities and enough disk space):
+
+```bash
+just build-iso
+```
+
+Flatpak & GNOME extensions (verified IDs & notes)
+
+- gTile: https://extensions.gnome.org/extension/28/gtile/ (dconf path: `/org/gnome/shell/extensions/gtile/`)
+- Tiling Assistant: https://extensions.gnome.org/extension/3733/tiling-assistant/ (dconf path: `/org/gnome/shell/extensions/tiling-assistant/`)
+
+Apps
+
+- Obsidian: recommended AppImage from https://obsidian.md/download (no official Flathub ID verified).
+- Helium: no Flathub ID verified; use vendor AppImage/RPM if available.
+- Deskflow: no Flathub ID verified; use AppImage/RPM if available.
+- syncthing: installed from distro repos (`dnf5 install -y syncthing`).
+- chezmoi: installed from distro repos or upstream installer (`chezmoi.io`).
+
+Where to find the helpers
+
+- `build_files/` — build scripts that run inside the container during image build.
+- `build_files/build-wrapper.sh` — wrapper invoked by the `Containerfile`; runs `/ctx/build.sh` then post-build helpers.
+- `build_files/gnome-extensions.sh` — helper to install GNOME extensions into `/usr/share/gnome-shell/extensions`.
+- `build_files/install-apps.sh` — AppImage download + `.desktop` helper.
+- `build_files/helpers/` — assorted helper scripts imported by the wrapper (tiling-panel, code-server, printers, sunshine, networking, monitor-switch, ansible, enable-extensions).
+
+Notes & next steps
+
+- Many optional installs are left commented until exact Flatpak IDs or vendor download URLs are confirmed.
+- Do not commit any private keys or secrets (e.g., cosign private key, VPN credentials). Placeholders are used in helper scripts where secrets would be required.
 # image-template
 
 This repository is meant to be a template for building your own custom [bootc](https://github.com/bootc-dev/bootc) image. This template is the recommended way to make customizations to any image published by the Universal Blue Project.
