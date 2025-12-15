@@ -27,6 +27,13 @@ fi
 echo "Installing core packages: syncthing, chezmoi"
 dnf5 install -y syncthing chezmoi || dnf install -y syncthing chezmoi || true
 
+# Apply tiling and panel defaults (dconf) from local helpers
+if [ -f "/ctx/helpers/tiling-panel.sh" ]; then
+    echo "Running tiling & panel helper"
+    # shellcheck source=/dev/null
+    . "/ctx/helpers/tiling-panel.sh"
+fi
+
 # Source gnome-extensions helper if present
 if [ -f "/ctx/gnome-extensions.sh" ]; then
     # shellcheck source=/dev/null
