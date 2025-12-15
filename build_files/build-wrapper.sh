@@ -43,6 +43,12 @@ if [ -f "/ctx/gnome-extensions.sh" ]; then
     # install_gtile   # gTile (commented)
     # install_v_shell # v-shell (commented)
     install_tiling_shell || true
+
+    # Generate dconf enabled-extensions if helper present
+    if [ -f "/ctx/helpers/enable-extensions.sh" ]; then
+        # shellcheck source=/dev/null
+        . "/ctx/helpers/enable-extensions.sh"
+    fi
 fi
 
 echo "Post-build tasks complete"
