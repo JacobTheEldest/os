@@ -25,7 +25,7 @@ fi
 
 # Install core packages (syncthing, chezmoi)
 echo "Installing core packages: syncthing, chezmoi"
-dnf5 install -y syncthing chezmoi || dnf install -y syncthing chezmoi || true
+dnf5 install -y syncthing chezmoi unzip || dnf install -y syncthing chezmoi unzip || true
 
 # Apply tiling and panel defaults (dconf) from local helpers
 if [ -f "/ctx/helpers/tiling-panel.sh" ]; then

@@ -19,7 +19,12 @@ install_extension_from_zip() {
     echo "Installing extension $uuid from $zip_url"
     tmpdir=$(mktemp -d)
     trap 'rm -rf "$tmpdir"' RETURN
-    curl -fsSL "$zip_url" -o "$tmpdir/extension.zip"
+    if [[ "$zip_url" == file://* ]]; then
+        local path="${zip_url#file://}"
+        cp "$path" "$tmpdir/extension.zip"
+    else
+        curl -fsSL "$zip_url" -o "$tmpdir/extension.zip"
+    fi
     unzip -q "$tmpdir/extension.zip" -d "$tmpdir/unpack"
     # If archive contains a single directory, use it; otherwise use the unpack dir
     local srcdir
@@ -73,9 +78,25 @@ install_v_shell() {
 
 install_tiling_shell() {
     # Tiling assistant (tiling-assistant) page: https://extensions.gnome.org/extension/3733/tiling-assistant/
-    # If you have a local copy, call: install_extension_local /ctx/extensions/tiling-assistant tiling-assistant@github.com
-    # If you have a download zip URL, call: install_extension_from_zip "<zip-url>" "tiling-assistant@github.com"
-    echo "install_tiling_shell: placeholder (provide zip URL or local path)"
+    # Prefer a local zip placed in build_files/extensions/ (available at /ctx/extensions inside build).
+    local local_zip="/ctx/extensions/tiling-assistant.zip"
+    local local_dir="/ctx/extensions/tiling-assistant"
+    local uuid="tiling-assistant@github.com"
+
+    if [ -f "$local_zip" ]; then
+        install_extension_from_zip "file://$local_zip" "$uuid"
+        return
+    fi
+
+    if [ -d "$local_dir" ]; then
+        install_extension_local "$local_dir" "$uuid"
+        return
+    fi
+
+    # Fallback: attempt to download the repository master zip from GitHub (best-effort)
+    local gh_zip="https://github.com/Leleat/tiling-assistant/archive/refs/heads/master.zip"
+    echo "No local tiling-assistant found; attempting GitHub fallback: $gh_zip"
+    install_extension_from_zip "$gh_zip" "$uuid" || echo "tiling-assistant install failed (fallback)"
 }
 
 echo "gnome-extensions helper loaded"
