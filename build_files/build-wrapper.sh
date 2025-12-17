@@ -39,6 +39,13 @@ if [ -f "/ctx/gnome-extensions.sh" ]; then
     # shellcheck source=/dev/null
     . "/ctx/gnome-extensions.sh"
 
+    # Attempt to fetch extension zips into /ctx/extensions if a downloader helper exists
+    if [ -f "/ctx/helpers/download-extensions.sh" ]; then
+        echo "Running extension downloader to populate /ctx/extensions"
+        # shellcheck source=/dev/null
+        . "/ctx/helpers/download-extensions.sh"
+    fi
+
     # Install extensions: only enable tiling-shell by default; keep others commented
     # install_gtile   # gTile (commented)
     # install_v_shell # v-shell (commented)
@@ -49,6 +56,26 @@ if [ -f "/ctx/gnome-extensions.sh" ]; then
         # shellcheck source=/dev/null
         . "/ctx/helpers/enable-extensions.sh"
     fi
+fi
+
+# If any gschema overrides are provided in /ctx/dconf-overrides, install them
+# into the system schemas directory and compile schemas so defaults are available
+# to new users.
+if ls /ctx/dconf-overrides/*.gschema.xml >/dev/null 2>&1; then
+    echo "Installing gschema overrides from /ctx/dconf-overrides"
+    mkdir -p /usr/share/glib-2.0/schemas
+    for f in /ctx/dconf-overrides/*.gschema.xml; do
+        echo "Copying $f -> /usr/share/glib-2.0/schemas/"
+        cp -f "$f" /usr/share/glib-2.0/schemas/ || true
+    done
+    if command -v glib-compile-schemas >/dev/null 2>&1; then
+        echo "Compiling GLib schemas"
+        glib-compile-schemas /usr/share/glib-2.0/schemas || true
+    else
+        echo "glib-compile-schemas not found; skipping compile"
+    fi
+    # Ensure dconf picks up any defaults written by schema
+    dconf update || true
 fi
 
 # Non-destructive helpers to run by default

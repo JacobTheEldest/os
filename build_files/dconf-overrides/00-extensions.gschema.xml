@@ -4,7 +4,7 @@
     <key name="enabled-extensions" type="as">
       <summary>Enabled GNOME Shell extensions</summary>
       <description>Default enabled GNOME Shell extensions for new users.</description>
-      <default>[]</default>
+      <default>['tiling-assistant@github.com']</default>
     </key>
   </schema>
 </schemalist>
