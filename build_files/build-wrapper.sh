@@ -51,4 +51,24 @@ if [ -f "/ctx/gnome-extensions.sh" ]; then
     fi
 fi
 
+# Non-destructive helpers to run by default
+if [ -f "/ctx/helpers/printers.sh" ]; then
+    # shellcheck source=/dev/null
+    . "/ctx/helpers/printers.sh"
+    install_printers || true
+fi
+
+if [ -f "/ctx/helpers/networking.sh" ]; then
+    # shellcheck source=/dev/null
+    . "/ctx/helpers/networking.sh"
+    install_autofs || true
+fi
+
+# Optional helpers (commented by default)
+# . "/ctx/helpers/code-server.sh" && install_code_server || true
+# . "/ctx/install-apps.sh" && install_appimage "Obsidian" "https://obsidian.md/download?platform=linux" || true
+# . "/ctx/helpers/sunshine.sh" && install_sunshine || true
+# . "/ctx/helpers/monitor-switch.sh" && install_monitor_tools || true
+# . "/ctx/helpers/ansible.sh" && install_ansible || true
+
 echo "Post-build tasks complete"

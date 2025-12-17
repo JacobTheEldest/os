@@ -37,3 +37,7 @@ EOF
 }
 
 echo "install-apps helper loaded"
+
+# Example usage (commented):
+# install_appimage "Obsidian" "https://obsidian.md/download?platform=linux" "https://obsidian.md/icons/obsidian.png"
+# install_appimage "Helium" "https://example.org/helium.AppImage"
