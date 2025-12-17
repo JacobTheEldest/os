@@ -24,13 +24,46 @@ Flatpak & GNOME extensions (verified IDs & notes)
 - gTile: https://extensions.gnome.org/extension/28/gtile/ (dconf path: `/org/gnome/shell/extensions/gtile/`)
 - Tiling Assistant: https://extensions.gnome.org/extension/3733/tiling-assistant/ (dconf path: `/org/gnome/shell/extensions/tiling-assistant/`)
 
-Apps
+Notes about App installs and Flatpak
 
-- Obsidian: recommended AppImage from https://obsidian.md/download (no official Flathub ID verified).
-- Helium: no Flathub ID verified; use vendor AppImage/RPM if available.
-- Deskflow: no Flathub ID verified; use AppImage/RPM if available.
-- syncthing: installed from distro repos (`dnf5 install -y syncthing`).
-- chezmoi: installed from distro repos or upstream installer (`chezmoi.io`).
+- Obsidian: no official Flathub package — recommended: AppImage from https://obsidian.md/download
+- Helium: no Flathub package verified; use vendor AppImage/RPM if available
+- Deskflow: no Flathub package verified; use vendor AppImage/RPM if available
+- syncthing: installed from distro repos (`dnf5 install -y syncthing`) by default in the wrapper
+- chezmoi: installed from distro repos or upstream installer (`chezmoi.io`)
+
+Deterministic GNOME extension installs
+
+This repo supports deterministic, reproducible extension installation during the image build:
+
+- Place extension zips or extracted folders into `build_files/extensions/` (they become available in the build at `/ctx/extensions/`).
+- Alternatively, declare extensions to download in `build_files/extensions/extensions.list` (format: `uuid|slug|source`) and the build wrapper will run the included downloader helper `build_files/helpers/download-extensions.sh` to fetch zips into the build context before installation.
+
+Examples
+
+1) Add a local zip (recommended for reproducible builds):
+
+```bash
+curl -L -o build_files/extensions/tiling-assistant.zip \
+  https://github.com/Leleat/tiling-assistant/archive/refs/heads/master.zip
+```
+
+2) Use the built-in downloader (declarative):
+
+```bash
+# Edit build_files/extensions/extensions.list and add lines like:
+tiling-assistant@github.com|tiling-assistant|github:Leleat/tiling-assistant
+
+# Run the downloader locally to pre-populate zips (optional):
+bash build_files/helpers/download-extensions.sh
+```
+
+How the build applies defaults
+
+- The build wrapper installs any `*.gschema.xml` files found in `build_files/dconf-overrides/` into `/usr/share/glib-2.0/schemas/` and runs `glib-compile-schemas`, then `dconf update` so system defaults (for example `enabled-extensions`) are applied for new users.
+- By default this repo enables `tiling-assistant@github.com` via `build_files/dconf-overrides/00-extensions.gschema.xml`.
+
+If you want to enable/disable other extensions, either adjust `build_files/extensions/extensions.list`, provide local zips, or edit `build_files/dconf-overrides/00-extensions.gschema.xml` and re-run the build.
 
 Where to find the helpers
 
