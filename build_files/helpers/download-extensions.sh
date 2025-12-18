@@ -9,14 +9,14 @@ set -euo pipefail
 #   - "url:https://..." to download directly from a URL
 # If a local zip already exists at /ctx/extensions/<slug>.zip, it will be skipped.
 
-EXT_DIR="/ctx/extensions"
+EXT_DIR="${EXT_DIR:-/ctx/extensions}"
 REGISTRY="$EXT_DIR/extensions.list"
 
 mkdir -p "$EXT_DIR"
 
 if [ ! -f "$REGISTRY" ]; then
     echo "No extensions registry found at $REGISTRY; create it to enable automatic downloads"
-    echo "Sample format (uuid|slug|source):" 
+    echo "Sample format (uuid|slug|source):"
     echo "tiling-assistant@github.com|tiling-assistant|github:Leleat/tiling-assistant"
     exit 0
 fi
