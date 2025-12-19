@@ -2,3 +2,6 @@ cosign.key
 _build_*
 output
 _build-*/**
+
+# Ignore downloaded GNOME extension artifacts (use submodules instead)
+build_files/extensions/

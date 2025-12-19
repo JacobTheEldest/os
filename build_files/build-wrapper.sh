@@ -78,6 +78,16 @@ if ls /ctx/dconf-overrides/*.gschema.xml >/dev/null 2>&1; then
     dconf update || true
 fi
 
+# If a build script for gnome extensions exists, run it. This expects submodules
+# to be present under `system_files/shared/usr/share/gnome-shell/extensions/` and
+# copied into `/usr/share/gnome-shell/extensions/` by the Containerfile delivery.
+if [ -f "/ctx/build_files/build-gnome-extensions.sh" ]; then
+    echo "Running GNOME extension build helper"
+    chmod +x "/ctx/build_files/build-gnome-extensions.sh"
+    # shellcheck source=/dev/null
+    . "/ctx/build_files/build-gnome-extensions.sh"
+fi
+
 # Non-destructive helpers to run by default
 if [ -f "/ctx/helpers/printers.sh" ]; then
     # shellcheck source=/dev/null
