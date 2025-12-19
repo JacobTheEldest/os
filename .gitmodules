@@ -1,0 +1,12 @@
+[submodule "system_files/shared/usr/share/gnome-shell/extensions/tiling-assistant@github.com"]
+	path = system_files/shared/usr/share/gnome-shell/extensions/tiling-assistant@github.com
+	url = https://github.com/Leleat/Tiling-Assistant.git
+	branch = master
+[submodule "system_files/shared/usr/share/gnome-shell/extensions/gtile@vibou"]
+	path = system_files/shared/usr/share/gnome-shell/extensions/gtile@vibou
+	url = https://github.com/gTile/gTile.git
+	branch = master
+[submodule "system_files/shared/usr/share/gnome-shell/extensions/vertical-workspaces@G-dH.github.com"]
+	path = system_files/shared/usr/share/gnome-shell/extensions/vertical-workspaces@G-dH.github.com
+	url = https://github.com/G-dH/vertical-workspaces.git
+	branch = main
