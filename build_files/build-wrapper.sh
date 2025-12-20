@@ -40,12 +40,6 @@ if [ -f "/ctx/gnome-extensions.sh" ]; then
     . "/ctx/gnome-extensions.sh"
 
     # Attempt to fetch extension zips into /ctx/extensions if a downloader helper exists
-    if [ -f "/ctx/helpers/download-extensions.sh" ]; then
-        echo "Running extension downloader to populate /ctx/extensions"
-        # shellcheck source=/dev/null
-        . "/ctx/helpers/download-extensions.sh"
-    fi
-
     # Install extensions: only enable tiling-shell by default; keep others commented
     # install_gtile   # gTile (commented)
     # install_v_shell # v-shell (commented)

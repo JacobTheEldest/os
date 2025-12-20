@@ -4,7 +4,7 @@ set -euo pipefail
 echo "::group:: Build GNOME Shell extensions"
 
 # Install build deps (non-destructive; removed at end)
-dnf5 -y install glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ rpm-build || dnf install -y glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ rpm-build || true
+sudo dnf5 -y install glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ rpm-build || dnf install -y glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ rpm-build || true
 
 EXT_BASE="/usr/share/gnome-shell/extensions"
 
@@ -73,6 +73,6 @@ if [ -d "/usr/share/glib-2.0/schemas" ]; then
 fi
 
 # Cleanup build deps to keep the image small
-dnf5 -y remove glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ || dnf remove -y glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ || true
+sudo dnf5 -y remove glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ || dnf remove -y glib2-devel meson sassc cmake dbus-devel nodejs npm unzip make gcc-c++ || true
 
 echo "::endgroup::"

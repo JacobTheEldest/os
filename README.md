@@ -34,29 +34,17 @@ Notes about App installs and Flatpak
 
 Deterministic GNOME extension installs
 
-This repo supports deterministic, reproducible extension installation during the image build:
+This repository uses a submodule-based workflow for deterministic extension sources. Add extension repos as git submodules under `system_files/shared/usr/share/gnome-shell/extensions/` so the sources are available at build time and compiled inside the image.
 
-- Place extension zips or extracted folders into `build_files/extensions/` (they become available in the build at `/ctx/extensions/`).
-- Alternatively, declare extensions to download in `build_files/extensions/extensions.list` (format: `uuid|slug|source`) and the build wrapper will run the included downloader helper `build_files/helpers/download-extensions.sh` to fetch zips into the build context before installation.
-
-Examples
-
-1) Add a local zip (recommended for reproducible builds):
+Example (add submodule):
 
 ```bash
-curl -L -o build_files/extensions/tiling-assistant.zip \
-  https://github.com/Leleat/tiling-assistant/archive/refs/heads/master.zip
+git submodule add https://github.com/Leleat/Tiling-Assistant.git \
+  system_files/shared/usr/share/gnome-shell/extensions/tiling-assistant@github.com
+git commit -m "chore: add tiling-assistant submodule"
 ```
 
-2) Use the built-in downloader (declarative):
-
-```bash
-# Edit build_files/extensions/extensions.list and add lines like:
-tiling-assistant@github.com|tiling-assistant|github:Leleat/tiling-assistant
-
-# Run the downloader locally to pre-populate zips (optional):
-bash build_files/helpers/download-extensions.sh
-```
+The `Containerfile` copies `system_files/shared/` into the build context so the `build_files/build-gnome-extensions.sh` helper can build and install the extension sources into `/usr/share/gnome-shell/extensions/` during the image build.
 
 How the build applies defaults
 
