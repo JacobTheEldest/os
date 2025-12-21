@@ -78,6 +78,13 @@ fi
 if [ -f "/ctx/build_files/build-gnome-extensions.sh" ]; then
     echo "Running GNOME extension build helper"
     chmod +x "/ctx/build_files/build-gnome-extensions.sh"
+    # If submodule sources are provided under /ctx/system_files/shared, copy them
+    # into the system extensions directory so the build helper can build them.
+    if [ -d "/ctx/system_files/shared/usr/share/gnome-shell/extensions" ]; then
+        echo "Copying submodule extension sources into /usr/share/gnome-shell/extensions"
+        mkdir -p /usr/share/gnome-shell/extensions
+        cp -a /ctx/system_files/shared/usr/share/gnome-shell/extensions/* /usr/share/gnome-shell/extensions/ || true
+    fi
     # shellcheck source=/dev/null
     . "/ctx/build_files/build-gnome-extensions.sh"
 fi
