@@ -1,3 +1,9 @@
 [[customizations.filesystem]]
 mountpoint = "/"
 minsize = "20 GiB"
+
+## Note: this file controls the target filesystem sizing for disk/ISO builds.
+## When producing an ISO that installs the OCI image produced by this repo,
+## ensure the ISO build workflow references the same image tag produced by
+## your `build` workflow. See README.md "Image Tag & Disk Build Configuration"
+## for recommended variables and examples.

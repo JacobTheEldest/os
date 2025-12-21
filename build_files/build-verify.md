@@ -1,3 +1,57 @@
+# Build verification output
+
+This file contains the verification output captured from a local build of
+the `localhost/stewardship:latest` image (built with `podman build --no-cache`).
+
+Run used:
+
+```bash
+podman build --no-cache -f Containerfile -t localhost/stewardship:latest .
+podman run --rm localhost/stewardship:latest \
+  bash -lc "ls -la /usr/share/gnome-shell/extensions && mkdir -p /root/.cache/dconf && dconf read /org/gnome/shell/enabled-extensions"
+```
+
+Verification snapshot (truncated to relevant parts):
+
+EXTENSIONS:
+
+```
+gtile@vibou
+tiling-assistant@github.com
+vertical-workspaces@G-dH.github.com
+... (other preinstalled extensions listed)
+```
+
+ENABLED (dconf):
+
+```
+['dash-to-dock@micxgx.gmail.com', 'gtile@vibou', 'tiling-assistant@github.com']
+```
+
+Flatpak present: `Flatpak 1.16.1` (no App installs enabled by default)
+
+RPM checks:
+
+```
+syncthing-1.30.0-1.fc43.x86_64
+chezmoi-2.63.1-1.fc43.x86_64
+```
+
+Dconf defaults file:
+
+```
+[org/gnome/shell]
+enabled-extensions=['dash-to-dock@micxgx.gmail.com','gtile@vibou','tiling-assistant@github.com']
+```
+
+GSchemas compiled: `/usr/share/glib-2.0/schemas/gschemas.compiled` exists.
+
+Notes:
+
+- The build copied submodule extension sources into `/usr/share/gnome-shell/extensions/` and the helper detected `tiling-assistant` as already present, avoiding network fallback.
+- `gtile` and `vertical-workspaces` sources from `system_files/shared` were copied into the image and appear in `/usr/share/gnome-shell/extensions/`.
+- `dconf` requires a cache dir in non-interactive runs (`/root/.cache/dconf`) to avoid critical warnings; the build step writes system defaults under `/etc/dconf/db/local.d/` which are applied via `dconf update`.
+
 # Build verification
 
 Output from a local Podman build and run (successful) used to verify helper scripts and basic installs.

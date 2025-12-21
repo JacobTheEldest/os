@@ -36,6 +36,21 @@ fi
 
 # Source gnome-extensions helper if present
 if [ -f "/ctx/gnome-extensions.sh" ]; then
+    # Before sourcing the helper, copy any submodule-provided extension sources
+    # from the build context into the system extensions directory so the helper
+    # can prefer local sources over network fallbacks.
+    for candidate in "/ctx/system_files/shared/usr/share/gnome-shell/extensions" "/ctx/usr/share/gnome-shell/extensions" "/ctx/system_files/shared/extensions"; do
+        echo "Checking candidate path (pre-source): $candidate"
+        if [ -d "$candidate" ]; then
+            echo "Contents of $candidate:" 
+            ls -la "$candidate" || true
+            echo "Copying submodule extension sources from $candidate -> /usr/share/gnome-shell/extensions"
+            mkdir -p /usr/share/gnome-shell/extensions
+            cp -a "$candidate"/* /usr/share/gnome-shell/extensions/ || true
+        else
+            echo "Candidate $candidate does not exist (pre-source)"
+        fi
+    done
     # shellcheck source=/dev/null
     . "/ctx/gnome-extensions.sh"
 
@@ -74,21 +89,10 @@ fi
 
 # If a build script for gnome extensions exists, run it. This expects submodules
 # to be present under `system_files/shared/usr/share/gnome-shell/extensions/` and
-# copied into `/usr/share/gnome-shell/extensions/` by the Containerfile delivery.
+# will build sources now that they have been copied into `/usr/share/gnome-shell/extensions/`.
 if [ -f "/ctx/build_files/build-gnome-extensions.sh" ]; then
     echo "Running GNOME extension build helper"
     chmod +x "/ctx/build_files/build-gnome-extensions.sh"
-    # If submodule sources are provided under common locations in the build
-    # context, copy them into the system extensions directory so the build
-    # helper can build them. Check multiple candidate paths that may appear
-    # in the build context depending on how files were copied into `/ctx`.
-    for candidate in "/ctx/system_files/shared/usr/share/gnome-shell/extensions" "/ctx/usr/share/gnome-shell/extensions" "/ctx/system_files/shared/extensions"; do
-        if [ -d "$candidate" ]; then
-            echo "Copying submodule extension sources from $candidate -> /usr/share/gnome-shell/extensions"
-            mkdir -p /usr/share/gnome-shell/extensions
-            cp -a "$candidate"/* /usr/share/gnome-shell/extensions/ || true
-        fi
-    done
     # shellcheck source=/dev/null
     . "/ctx/build_files/build-gnome-extensions.sh"
 fi

@@ -223,6 +223,33 @@ The [build-disk.yml](./.github/workflows/build-disk.yml) Github Actions workflow
 
 Once the workflow is done, you'll find the disk images either in your S3 bucket or as part of the summary under `Artifacts` after the workflow is completed.
 
+**Image Tag & Disk Build Configuration**
+
+- **Why this matters:** the ISO build process embeds or switches the running system to the OCI image you produced. Make sure the image tag you build and the image referenced by `disk_config/*.toml` / CI workflow match.
+- **CI:** the disk-build workflow (`.github/workflows/build-disk.yml`) reads `IMAGE_REGISTRY`, `IMAGE_NAME`, and `DEFAULT_TAG` environment variables. Update those values if you change the image name or registry.
+- **Local test (example):** if you built a local image tag `localhost/stewardship:latest`, adjust the kickstart `bootc switch` transport in `disk_config/iso-gnome.toml` and `disk_config/iso-kde.toml` to use `registry localhost/stewardship:latest` (the files include example comments).
+
+Example commands to build and quickly verify the image locally:
+
+```bash
+# Build the OCI image (default Justfile behavior)
+just build
+
+# Or build manually with Podman for debugging
+podman build -f Containerfile -t localhost/stewardship:latest .
+
+# Run the image and inspect installed GNOME extensions
+podman run --rm localhost/stewardship:latest bash -lc "ls -la /usr/share/gnome-shell/extensions && echo '---' && mkdir -p /root/.cache/dconf && dconf read /org/gnome/shell/enabled-extensions"
+
+# To produce an ISO locally (requires bootc tools and image builder):
+just build-iso
+```
+
+**Where to find verified IDs & extension metadata**
+
+- A short, curated list of verified Flatpak IDs and GNOME extension links is available at `build_files/verified-ids.md`. Review before enabling any automated Flatpak installs.
+- Deterministic GNOME extension builds are performed from submodules placed under `system_files/shared/usr/share/gnome-shell/extensions/`. See the "Deterministic GNOME extension installs" section above for the submodule pattern.
+
 # Artifacthub
 
 This template comes with the necessary tooling to index your image on [artifacthub.io](https://artifacthub.io). Use the `artifacthub-repo.yml` file at the root to verify yourself as the publisher. This is important to you for a few reasons:

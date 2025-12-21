@@ -1,6 +1,12 @@
 [customizations.installer.kickstart]
 contents = """
 %post
+## NOTE: set this transport to the container registry/image:tag you built.
+## Example: for a local test image built as `localhost/stewardship:latest` use:
+##   bootc switch --mutate-in-place --transport registry localhost/stewardship:latest
+## In CI you will typically set `IMAGE_REGISTRY`, `IMAGE_NAME` and `DEFAULT_TAG`
+## in `.github/workflows/build-disk.yml` and the workflow will provide the
+## correct registry reference here. Replace `local/os:dev` with your image.
 bootc switch --mutate-in-place --transport registry local/os:dev
 %end
 """
