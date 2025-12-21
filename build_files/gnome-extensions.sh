@@ -83,6 +83,12 @@ install_tiling_shell() {
     local local_dir="/ctx/extensions/tiling-assistant"
     local uuid="tiling-assistant@github.com"
 
+    # If an installation already exists in the system extensions dir, skip.
+    if [ -d "$EXT_DIR/$uuid" ]; then
+        echo "$uuid already present in $EXT_DIR; skipping install"
+        return 0
+    fi
+
     if [ -f "$local_zip" ]; then
         install_extension_from_zip "file://$local_zip" "$uuid"
         return
