@@ -1,0 +1,13 @@
+images:
+  - name: silverblue-main
+    image: ghcr.io/ublue-os/silverblue-main
+    tag: latest
+    digest: sha256:7b43fd6f40af05f1749bc89578c66765f9f0502ca49475efc6f2ac8628e83cf6
+  - name: common
+    image: ghcr.io/projectbluefin/common
+    tag: latest
+    digest: sha256:e5ab9b1a0e513397cd2de955f98e3109e8b23cdcbf745cae2721221d4ee99fdc
+  - name: brew
+    image: ghcr.io/ublue-os/brew
+    tag: latest
+    digest: sha256:63c7219af97c1cae9a2a38e9944dc26f65d0798ab256980649947f96a269e1ce
